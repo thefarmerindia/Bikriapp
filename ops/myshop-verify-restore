@@ -1,0 +1,21 @@
+#!/bin/bash
+# Restores the latest backup into a throwaway database and compares it to live.
+# A backup nobody has restored is a file, not a backup (TASKS 29).
+set -euo pipefail
+Q="SELECT (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM orgs) AS orgs, (SELECT count(*) FROM stores) AS stores"
+P="SELECT count(*) FROM pg_policies WHERE schemaname = current_schema()"
+live=$(sudo -u postgres psql -d myshop -tAF/ -c "$Q")
+sudo -u postgres dropdb --if-exists myshop_restoretest
+sudo -u postgres createdb myshop_restoretest
+sudo -u postgres sh -c "cd /var/backups/myshop && pg_restore --dbname=myshop_restoretest --no-owner latest.dump"
+rest=$(sudo -u postgres psql -d myshop_restoretest -tAF/ -c "$Q")
+pol=$(sudo -u postgres psql -d myshop_restoretest -tAc "$P")
+livepol=$(sudo -u postgres psql -d myshop -tAc "$P")
+echo "  live     users/orgs/stores : $live"
+echo "  restored users/orgs/stores : $rest"
+echo "  RLS policies live/restored : $livepol / $pol"
+sudo -u postgres dropdb myshop_restoretest
+[ "$live" = "$rest" ] && [ "$pol" = "$livepol" ] && [ "$pol" -gt 0 ] \
+  && echo "  RESTORE VERIFIED — data and RLS policies both survive" \
+  && exit 0
+echo "  RESTORE FAILED VERIFICATION"; exit 1

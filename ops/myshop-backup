@@ -1,0 +1,21 @@
+#!/bin/bash
+# Nightly logical backup of the accounts database.
+#
+# Does NOT cover the shop documents, which live in B2 at orgs/<orgId>/state.json.
+# Postgres holds accounts, sessions, memberships and stores — lose it and every
+# shop is locked out even though its books survive.
+#
+# Every command runs from $DIR as the postgres user, for two reasons learned the
+# hard way: a shell redirect as root produced a dump pg_restore could not read,
+# and running from /root made `find` fail because postgres cannot stat that cwd.
+set -euo pipefail
+# Dumps are NEVER deleted. This used to prune anything older than 14 days; it
+# was removed on 2026-09-13 at the owner's instruction that no data is deleted
+# unless they name it. A dump is ~70 KB, so years of them cost nothing.
+# Off-box, immutable copies are made by apps/api/scripts/snapshot-shops.mjs.
+DIR=/var/backups/myshop
+STAMP=$(date +%Y%m%d-%H%M%S)
+cd "$DIR"
+sudo -u postgres sh -c "umask 077; cd \"$DIR\" && pg_dump --format=custom --file=\"myshop-$STAMP.dump\" myshop"
+sudo -u postgres sh -c "cd \"$DIR\" && ln -sf \"myshop-$STAMP.dump\" latest.dump"
+echo "$(date -Is) ok $(stat -c%s "$DIR/myshop-$STAMP.dump") bytes"

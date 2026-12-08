@@ -1,0 +1,917 @@
+/*
+ * Aqua — the material system.
+ *
+ * Built to Apple's Liquid Glass specification as it actually reads (RESEARCH/007,
+ * quoted from the HIG on 2026-09-10), not to the popular impression of it. Two
+ * findings from that note shape everything here:
+ *
+ *   "Liquid Glass forms a distinct functional layer for controls and navigation
+ *    elements … that floats above the content layer."
+ *   "Don't use Liquid Glass in the content layer."
+ *
+ *   "By default, Liquid Glass has no inherent color, and instead takes on colors
+ *    from the content directly behind it."
+ *
+ * So the colour in this app lives in the CONTENT, and the chrome is neutral glass
+ * that picks it up. The content layer carries a VIVID MULTI-HUE MESH — four
+ * saturated stops, never one flat tint — so the glass above it refracts several
+ * colours at once rather than a single wash. Each module rotates that mesh to its
+ * own dominant hue: billing blue, khata amber, P&L green.
+ *
+ * That is the whole trick, and it is how iOS 26 gets its colour: brightly coloured
+ * material underneath, colourless glass on top. It is also why Apple says twice to
+ * "refrain from adding color to the background of multiple controls" — the panes
+ * themselves stay neutral so the colour beneath can read through them.
+ *
+ * It also happens to agree with ADR-009, which restricted glass to chrome for
+ * frame cost on a budget Android. Design and performance point the same way.
+ */
+
+:root {
+  /* ---------------------------------------------------------------- ground -- */
+  /* Neutrals are biased a few degrees toward blue rather than pure grey, so they
+     sit under any module hue without reading as dirty. */
+  --bg: #ffffff;
+  /*
+   * Panels are TRANSLUCENT, not white. This is what lets the vivid mesh beneath
+   * read through the whole interface rather than only in the gaps between cards.
+   *
+   * Deliberately alpha alone, with no backdrop-filter: transparency costs the
+   * compositor nothing, while a blur on every card is exactly the frame cost
+   * ADR-009 refused. Blur is spent only on chrome, where there is one of it.
+   *
+   * Near-opaque on purpose. An earlier pass ran these at 70% over a saturated
+   * mesh, and the result read as a colourful gradient wallpaper rather than as
+   * Apple's interface — which is quiet surfaces, generous space, and colour
+   * concentrated in small vivid accents. The tint is just enough to know the
+   * glass is there.
+   */
+  --surface: #ffffff;
+  /* For anything that floats OVER content rather than over the mesh — menus,
+     dropdowns, popovers. Text showing through text is not a look. */
+  --surface-solid: #ffffff;
+  --surface-alt: #fbfcfe;
+  --text: #16202b;
+  /*
+   * Darker than they were, on purpose. These used to sit on white; they now sit
+   * on a saturated mesh, and the greys that just cleared AA on #ffffff dropped to
+   * about 2.5:1 over colour — measured. A coloured ground buys legibility with
+   * darker text, not with a lighter touch.
+   */
+  --muted: #485665;
+  --faint: #5f6d7a;
+  --border: #e4eaf2;
+  --rule: #eef2f7;
+
+  /* Derived fills, previously hardcoded in 30-odd places. Tokenised so a module
+     hue actually reaches the controls instead of stopping at the top bar. */
+  --fill: #eef3f8;          /* segmented-control troughs, quiet chips */
+  --fill-strong: #dde5ee;   /* the same, one step up */
+  /* Darker than it looks like it should be: the primary action carries white
+     text, and on the old #c3d0dd that was 1.6:1 — a disabled Take payment button
+     whose label you could not read. WCAG exempts inactive controls, which is why
+     it survived; it was still unreadable. */
+  --disabled: #93a6ba;
+  --on-accent-dim: #8fb0d4; /* text on a filled accent, de-emphasised */
+
+  /* ------------------------------------------------------------- semantics -- */
+  /* Status colour is separate from module colour and never borrows it: a green
+     here always means "good", whichever screen you are on. */
+  --ok: #0f6f4c;
+  --ok-hover: #0c5c3f;
+  --ok-bg: #eef7f2;
+  --ok-border: #cfe6dc;
+  --warn: #96660a;
+  --warn-bg: #fdf4e3;
+  --warn-border: #f0e0bc;
+  --danger: #c23f2e;
+  --danger-bg: #fdecec;
+  --danger-border: #f3c9c9;
+  /* Was violet — the only one left once everything else turned green. Teal
+     keeps it distinct from --ok without reintroducing a foreign hue. */
+  --tier: #0a6a62;
+  --tier-bg: #e3f4f2;
+  --tier-border: #bde3df;
+
+  /*
+   * Chart series.
+   *
+   * Not picked by eye. Run through the palette validator in the dataviz skill,
+   * which checks the lightness band, a chroma floor, colour-vision separation and
+   * contrast against the surface. The obvious choices failed: a violet sat ΔE 1.7
+   * from the blue under deuteranopia, and every teal collided with the green.
+   * These four clear every check with room to spare — worst CVD pair ΔE 9.5,
+   * worst normal-vision pair 19.5.
+   *
+   * FOUR, deliberately. Six well-separated hues do not exist in this lightness
+   * band, so identity colour is spent only where it is needed — telling stores
+   * apart — and a fifth store folds into "Other" rather than inventing a hue.
+   * Everything else on the dashboard is magnitude, which is one hue plus a label.
+   */
+  /*
+   * Categorical series, validated with the dataviz palette checker rather than
+   * chosen by eye: lightness band PASS, chroma floor PASS, CVD separation 14.3
+   * (protan) / 6.5 (tritan), normal-vision separation 15.2.
+   *
+   * The third step is a blue-teal rather than a green, and it has to be: an
+   * all-green four-step set falls under the normal-vision floor of 15, meaning
+   * readers with full colour vision cannot tell adjacent series apart.
+   *
+   * Tritan separation of 6.5 sits in the 6–8 band, which the checker permits ONLY
+   * with a secondary encoding. Every chart here direct-labels its series with a
+   * name, a percentage and an amount, so identity never rests on colour alone —
+   * that relief is what makes this set legal, and removing those labels would
+   * make it illegal. Going all-green cost tritan separation (the earlier
+   * multi-hue set scored 11.0); the labels are what pay for it.
+   */
+  --series-1: #7ac143;
+  --series-2: #0e9d72;
+  --series-3: #006e94;
+  --series-4: #2f8f5b;
+  /* Magnitude bars: one hue, never a rainbow. */
+  --chart-bar: #147a55;
+  --chart-bar-soft: #d7efdf;
+  /*
+   * The share of a bar that is profit — the one warm hue in the set.
+   *
+   * It has to carry a part INSIDE a bar of the magnitude hue, and two greens
+   * stacked read as one bar with a seam rather than as two shares. Orange sits
+   * across the wheel from the green AND about twenty points of lightness below
+   * the pale fill it sits under, so the split survives a greyscale print and a
+   * deuteranope's screen, where hue alone would not. The 2px gap between the
+   * two shares, the legend and the hover readout are the rest of the relief.
+   */
+  --chart-profit: #b5600a;
+  --chart-grid: #eceff4;
+
+  --ink-dark: #0f2740;
+
+  /*
+   * Money.
+   *
+   * The amount due, the payment summary and the net-profit figure were all dark
+   * navy panels with white type — the last dark surfaces in a light interface.
+   * They are one thing, so they get one treatment: a light green field with deep
+   * green type, because that is the colour money already means here (--ok is the
+   * same family). The number is the largest thing on the screen and clears 8:1.
+   */
+  --money-fill:   #d6f0e0;
+  --money-edge:   #a8dcc0;
+  --money-ink:    #0a5236;
+  --money-dim:    #35664f;
+  --money-accent: #14724f;
+
+  /*
+   * The same field, for a figure that has gone the other way.
+   *
+   * Needed because the money treatment is green whatever the sign, and a
+   * ₹1,138 LOSS was being printed in the colour the interface uses for profit.
+   * A number that reads as good news when it is bad news is worse than no
+   * colour at all.
+   */
+  --loss-fill:   #fde8e5;
+  --loss-edge:   #f5c4bd;
+  --loss-ink:    #8f2d21;
+  --loss-dim:    #7a4a43;
+  --loss-accent: #b83a2b;
+
+  /* ------------------------------------------------------- the module hue -- */
+  /* Defaults are billing's. Every [data-module] block below overrides only these
+     eight, and the whole interface follows. */
+  --accent: #0b6bf5;
+  --accent-hover: #0857cc;
+  --accent-soft: #dfecff;
+  --accent-line: #bfd9fd;
+  /* The four stops of the ambient MESH painted behind the content layer. This is
+     the colour the glass refracts, so it is saturated on purpose — a pale tint
+     here reads as grey once it is behind 20px of blur. */
+  /*
+   * Four light tones — yellow, red, blue, green.
+   *
+   * They live on the ELEMENTS, not behind them: the ground is white, and colour
+   * arrives as tinted tabs, chips and controls. Each tone is paired with an ink
+   * dark enough to read on it, so a thing and its label always travel together.
+   *
+   * The pairing is fixed. A tone means the same thing everywhere it appears —
+   * khata is yellow on the tab, on its chips and on its accents, on every screen.
+   */
+  /*
+   * One family: green.
+   *
+   * Seven shades across the green range — olive through leaf, core green, sea
+   * and teal — rather than four separate hues. A screen still owns its shade
+   * permanently, so colour still means a PLACE; it just no longer means a
+   * different hue. Every ink clears AA both on white and on its own fill
+   * (measured: 6.4–7.7 on white, 5.2–6.2 on fill).
+   *
+   * Status colour is deliberately NOT part of this. --ok, --warn and --danger
+   * keep their own hues, because a screen that is entirely green cannot also use
+   * green to mean "good" — a red balance and an amber low-stock warning have to
+   * survive the theme, or the theme has eaten the meaning.
+   */
+  --tone-billing:   #d7efdf;  --ink-billing:   #0f6b46;
+  --tone-inventory: #cfeeea;  --ink-inventory: #0a6a62;
+  --tone-khata:     #e2f3d6;  --ink-khata:     #41691a;
+  --tone-sales:     #d6f0d2;  --ink-sales:     #2c6b1f;
+  --tone-reports:   #cdead8;  --ink-reports:   #10613f;
+  --tone-dashboard: #d9eee4;  --ink-dashboard: #136b53;
+  --tone-manage:    #dfe9e2;  --ink-manage:    #3a5a48;
+  --ground:         #ffffff;
+
+  /* The tab's own tone, and the ink that reads on it. Set per module below. */
+  --tone: var(--tone-billing);
+  --tone-ink: var(--ink-billing);
+
+  /* ------------------------------------------------------------ the glass -- */
+  /*
+   * The REGULAR variant, which Apple specifies for anything text-heavy: it blurs
+   * AND lifts luminosity so foreground stays legible. A till is numbers, not
+   * photographs, so the clear variant — "only … for components that appear over
+   * visually rich backgrounds" — is deliberately not used anywhere in this app.
+   */
+  --glass-tint: rgb(255 255 255 / 0.58);
+  --glass-blur: 20px;
+  --glass-saturate: 180%;
+  --glass-edge: rgb(22 32 43 / 0.08);
+  /* The specular rim. This is the line that makes the material read as glass
+     rather than as translucent plastic: lit along the top, faintly along the
+     bottom where light wraps the underside. */
+  --glass-rim:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 -8px 12px -10px rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    0 1px 14px rgb(22 32 43 / 0.06);
+
+  /* --------------------------------------------------------------- radius -- */
+  /* Concentric: a control inside a container gets container − inset, so curves
+     stay parallel instead of fighting. A 14px card with 12px padding holds 8px
+     controls. */
+  --r-chip: 999px;
+  --r-ctl: 8px;
+  --r-btn: 10px;
+  --r-card: 14px;
+  --r-sheet: 20px;
+
+  /* ------------------------------------------------------------- controls -- */
+  --h-xs: 28px;
+  --h-sm: 32px;
+  --h-md: 38px;
+  --h-lg: 44px;
+  --h-xl: 52px;
+
+  /* The room a screen leaves around its content. Tighter on a phone, where
+     16px of padding on each side is a tenth of the screen. */
+  --pad-screen: 16px;
+
+  /* ------------------------------------------------------------ elevation -- */
+  /*
+   * Elevation is a WATER DROPLET, not a drop shadow.
+   *
+   * A bead of water on a surface reads as three things at once: a bright specular
+   * line where light strikes the top of the curve, a soft bounce of light caught
+   * along the inside of the bottom edge, and a faint meniscus ring around the
+   * whole rim. The lift beneath is the smallest part of it — a flat shadow alone
+   * is what made the earlier passes read as cards rather than as glass.
+   *
+   * These are the tokens every panel and tile already passes to boxShadow, so the
+   * finish reaches the whole interface without touching a component.
+   */
+  --e-1:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -7px 11px -9px rgb(255 255 255 / 0.85),
+    inset 0 0 0 1px rgb(255 255 255 / 0.40),
+    0 1px 2px rgb(22 32 43 / 0.05),
+    0 7px 18px -8px rgb(22 32 43 / 0.14);
+  --e-2:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 -9px 14px -10px rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 2px 4px rgb(22 32 43 / 0.06),
+    0 14px 28px -10px rgb(22 32 43 / 0.20);
+  --e-3:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 -12px 18px -12px rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 8px 20px rgb(22 32 43 / 0.10),
+    0 28px 60px -12px rgb(15 39 64 / 0.28);
+  --shadow-card: var(--e-1);
+
+  /* ---------------------------------------------------------------- motion -- */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-fast: 120ms;
+  --t-base: 180ms;
+}
+
+/* ---------------------------------------------------------- module hues -- */
+/*
+ * Set on the app root from the current screen. Only these six properties change;
+ * everything else in the interface is already expressed in terms of them.
+ *
+ * The hues are chosen for meaning, not variety: khata is the warm amber of money
+ * owed, P&L the green of a ledger in credit, manage a desaturated slate because
+ * settings should not shout. Sales and dashboard sit either side of blue so that
+ * moving between them reads as a shift rather than a jump.
+ */
+[data-module='BILLING']   { --tone: var(--tone-billing);   --tone-ink: var(--ink-billing);
+  --accent: #0f6b46; --accent-hover: #0c5738; --accent-soft: #e6f5ec; --accent-line: #c3e5d3; }
+[data-module='INVENTORY'] { --tone: var(--tone-inventory); --tone-ink: var(--ink-inventory);
+  --accent: #0a6a62; --accent-hover: #085650; --accent-soft: #e3f4f2; --accent-line: #bde3df; }
+[data-module='KHATA']     { --tone: var(--tone-khata);     --tone-ink: var(--ink-khata);
+  --accent: #41691a; --accent-hover: #355415; --accent-soft: #ecf7e3; --accent-line: #cfe8bd; }
+[data-module='SALES']     { --tone: var(--tone-sales);     --tone-ink: var(--ink-sales);
+  --accent: #2c6b1f; --accent-hover: #235619; --accent-soft: #e8f5e4; --accent-line: #cae6c2; }
+[data-module='REPORTS']   { --tone: var(--tone-reports);   --tone-ink: var(--ink-reports);
+  --accent: #10613f; --accent-hover: #0d4f33; --accent-soft: #e4f2ea; --accent-line: #c0e0cf; }
+[data-module='DASHBOARD'] { --tone: var(--tone-dashboard); --tone-ink: var(--ink-dashboard);
+  --accent: #136b53; --accent-hover: #105843; --accent-soft: #e5f4ef; --accent-line: #c1e4d8; }
+[data-module='MANAGE']    { --tone: var(--tone-manage);    --tone-ink: var(--ink-manage);
+  --accent: #3a5a48; --accent-hover: #2f4a3b; --accent-soft: #eaf1ed; --accent-line: #cddbd3; }
+
+/* `--brand` is what 40 call sites already say. It follows the module now. */
+:root, [data-module] { --brand: var(--accent); --brand-hover: var(--accent-hover); --brand-soft: var(--accent-soft); }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif;
+  color: var(--text);
+  /* Explicit, never inherited: the ambient wash IS the colour the glass refracts,
+     so it is painted here rather than left to a parent. */
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  /*
+   * 100vh, then 100dvh.
+   *
+   * On a phone `100vh` is the height the viewport has with the browser's URL
+   * bar COLLAPSED — taller than what you can actually see while it is showing.
+   * Nothing here scrolls at the page level, so the bottom strip of a full
+   * height layout sits behind the browser's own chrome with no way to reach
+   * it: on the billing screen that strip is the bar carrying the bill, which
+   * is why a shopkeeper could not see what was on it.
+   *
+   * `dvh` is the height as it actually is, moment to moment. The `vh` line
+   * stays first for engines that do not know `dvh` and would otherwise drop
+   * the declaration and leave the app with no height at all.
+   */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/*
+ * The app shell, and anything else that means "as tall as the screen".
+ *
+ * Same two lines, as a class, because a React inline style cannot carry a
+ * property twice and so cannot carry its own fallback.
+ */
+.full-height {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/*
+ * The content layer's ambient wash.
+ *
+ * Opaque, high contrast, and the only place module colour is allowed to spread.
+ * It transitions on a change of module so switching tabs feels like the light
+ * changing rather than the page swapping.
+ */
+.app-ground {
+  position: relative;
+  /* White. The colour is on the tabs, chips and controls above it — an earlier
+     pass put it here instead, and a tinted field is the thing that stopped the
+     interface looking like Apple's. */
+  background: var(--ground);
+}
+
+/* Amounts must align in a column to be scannable, and use Indian grouping. */
+.num {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease),
+              border-color var(--t-fast) var(--ease),
+              box-shadow var(--t-fast) var(--ease),
+              transform var(--t-fast) var(--ease);
+}
+button:active:not(:disabled) { transform: scale(0.98); }
+button:disabled { cursor: not-allowed; }
+
+/*
+ * Every button is a bead of glass too.
+ *
+ * This has to be a pseudo-element rather than a background or a box-shadow on the
+ * button itself: almost every control in this app sets `background` inline, and
+ * the shorthand wipes out any background-image a stylesheet contributes. An
+ * ::after overlay sits above whatever colour the component chose and cannot be
+ * overridden by it.
+ *
+ * `border-radius: inherit` keeps the sheen inside the button's own curve, and
+ * `pointer-events: none` keeps it out of the way of the click.
+ */
+button { position: relative; }
+button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Lit along the top of the curve, falling away toward the bottom — the same
+     shape of highlight as on the panels, scaled down. */
+  background: linear-gradient(
+    172deg,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0.10) 44%,
+    rgb(255 255 255 / 0) 72%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 -5px 8px -7px rgb(255 255 255 / 0.75),
+    inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  transition: opacity var(--t-fast) var(--ease);
+}
+/* Pressed: the highlight flattens, as it does when a drop is squashed. */
+button:active:not(:disabled)::after { opacity: 0.45; }
+button:disabled::after { opacity: 0.35; }
+/* Opt-out for anything that should stay flat — a bare icon or a text-only link
+   button, where a sheen over nothing just looks like a smudge. */
+button.flat::after { display: none; }
+
+@media (prefers-reduced-transparency: reduce) {
+  button::after { display: none; }
+}
+
+input, select, textarea {
+  font: inherit;
+  color: inherit;
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+/*
+ * Focus.
+ *
+ * Every input here sets `outline: none` for the look, which silently removed the
+ * only thing telling a keyboard user where they are — in an app whose whole
+ * premise is keyboard-first billing.
+ *
+ * `!important` is load-bearing, not laziness: this app styles almost everything
+ * with inline `style` attributes, and an inline box-shadow beats any stylesheet
+ * selector. Without it the ring silently loses and keyboard users get nothing,
+ * which is exactly what happened on the first attempt.
+ */
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent),
+              0 0 0 1px var(--accent) !important;
+  border-radius: var(--r-ctl);
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  border-color: var(--accent) !important;
+}
+
+/* ------------------------------------------------------------ the material -- */
+/*
+ * Glass on the functional layer only — chrome, sheets, floating panels. Never on
+ * the bill lines or the item grid, which are content.
+ */
+.glass {
+  background: var(--glass-tint);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-rim);
+}
+
+/*
+ * A droplet surface: a panel or tile that reads as a bead of glass sitting on the
+ * colour beneath it.
+ *
+ * The gradient is the giveaway — brighter along the top where light strikes the
+ * curve, thinning toward the bottom. Together with the inset specular in --e-1
+ * that is what makes it look like a drop rather than a translucent rectangle.
+ *
+ * The blur is separated out and gated, because it is the expensive half. Without
+ * it the surface still reads as glass; the tones simply show through unblurred.
+ */
+.droplet {
+  background-image: linear-gradient(
+    170deg,
+    rgb(255 255 255 / 0.55) 0%,
+    rgb(255 255 255 / 0.12) 42%,
+    rgb(255 255 255 / 0) 70%
+  );
+  background-repeat: no-repeat;
+}
+@media (any-pointer: fine) and (min-width: 900px) and (prefers-reduced-transparency: no-preference) {
+  .droplet {
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .droplet { background-image: none; }
+}
+
+/*
+ * Glass on the charts.
+ *
+ * Every one of these is an ::after overlay rather than a background-image, for
+ * the same reason the buttons are: the components set `background` inline to
+ * carry their series colour, and the shorthand wipes out any background-image a
+ * stylesheet contributes. A pseudo-element sits ABOVE that colour and cannot be
+ * overridden by it. The first attempt used background-image and silently did
+ * nothing — computed style came back `none`.
+ */
+.chart-bar, .chart-column, .chart-track { position: relative; }
+
+.chart-bar::after, .chart-column::after, .chart-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* A bar is a bead of coloured glass on its side: lit along the top, with a
+   bounce of light caught inside the bottom edge. */
+.chart-bar::after {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.45) 0%,
+    rgb(255 255 255 / 0.12) 46%,
+    rgb(255 255 255 / 0) 78%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 -2px 3px -2px rgb(255 255 255 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+/* A column in the monthly chart — the same material, standing up. */
+.chart-column::after {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.52) 0%,
+    rgb(255 255 255 / 0.14) 40%,
+    rgb(255 255 255 / 0) 72%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 0 0 1px rgb(255 255 255 / 0.24);
+}
+
+/* The groove a bar lies in, rather than a flat grey line. */
+.chart-track::after {
+  background: linear-gradient(180deg, rgb(22 32 43 / 0.06) 0%, rgb(255 255 255 / 0.45) 100%);
+  box-shadow: inset 0 1px 1px rgb(22 32 43 / 0.07);
+}
+/* The bar draws over its own groove. */
+.chart-track > .chart-bar { position: relative; z-index: 1; }
+
+/* The donut's arcs, lifted off the surface. */
+.chart-donut { filter: drop-shadow(0 2px 4px rgb(22 32 43 / 0.14)); }
+
+/* A legend swatch: a small bead of the same glass. */
+.chart-swatch { position: relative; }
+.chart-swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 70%);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.75), inset 0 0 0 1px rgb(22 32 43 / 0.09);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .chart-bar::after, .chart-column::after, .chart-track::after, .chart-swatch::after { display: none; }
+  .chart-donut { filter: none; }
+}
+
+/*
+ * A field whose CONTAINER shows the focus, not the input inside it.
+ *
+ * The billing search is a styled bar wrapping a borderless <input>. The global
+ * :focus-visible ring therefore drew a second rounded rectangle INSIDE the bar
+ * as soon as anyone typed — a box within a box, and it read as the field
+ * shrinking. The container also carried a permanent brand border, so it looked
+ * focused when it was not and had no way to look focused when it was.
+ *
+ * So: the container is quiet at rest and lights up on :focus-within, and the
+ * inner ring is suppressed. Focus is still visible — it just moved outward to
+ * the edge people actually see.
+ */
+.search-field {
+  border: 2px solid var(--accent-line);
+  box-shadow: var(--e-1);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.search-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), var(--e-1);
+}
+/* !important to beat the global ring, which is itself !important because inline
+   styles would otherwise win. Suppressed only where a container took the job. */
+.search-field input:focus-visible {
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/*
+ * The add-to-bill bead on a product tile.
+ *
+ * It is a span, not a button — the whole tile is the button — so it cannot take
+ * the ::after sheen every real button gets, and it carries its own instead.
+ *
+ * Round rather than square, because it is the one control on the tile and a
+ * circle reads as "press me" at a glance across a counter. 34px rather than 28:
+ * the old square sat under the ~32px a thumb reliably finds, on a screen people
+ * use at speed without looking down.
+ */
+.add-bead {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background:
+    linear-gradient(168deg, rgb(255 255 255 / 0.34) 0%, rgb(255 255 255 / 0.06) 46%, rgb(255 255 255 / 0) 72%),
+    var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -5px 8px -6px rgb(255 255 255 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 2px 6px -1px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+/* Driven by the tile, not the bead: the pointer is never on the bead itself, it
+   is somewhere on the tile you are about to press. */
+button:hover .add-bead {
+  transform: scale(1.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -6px 9px -6px rgb(255 255 255 / 0.65),
+    inset 0 0 0 1px rgb(255 255 255 / 0.26),
+    0 4px 12px -2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+button:active .add-bead { transform: scale(0.94); }
+
+@media (prefers-reduced-motion: reduce) {
+  .add-bead, button:hover .add-bead { transition: none; transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .add-bead { background: var(--accent); }
+}
+
+/*
+ * A stacked block: one row of a list rendered as its own pane of glass.
+ *
+ * Rows separated by the ground instead of by a hairline. Each block carries the
+ * same droplet finish as a card — specular line along the top of the curve, the
+ * bounce inside the bottom edge, the meniscus ring — so a long list reads as a
+ * shelf of objects you can pick one out of, rather than as a ruled table you
+ * have to track across.
+ *
+ * The blur is gated the same way as .droplet: it is the expensive half, and a
+ * list can hold a hundred of these. Without it the block still reads as glass.
+ */
+.stack-block {
+  background-color: var(--surface);
+  background-image: linear-gradient(
+    172deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0.1) 46%,
+    rgb(255 255 255 / 0) 72%
+  );
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--e-1);
+  flex-shrink: 0;
+  transition: box-shadow var(--t-fast) var(--ease),
+              border-color var(--t-fast) var(--ease),
+              transform var(--t-fast) var(--ease);
+}
+.stack-block:hover {
+  box-shadow: var(--e-2);
+  border-color: var(--accent-line);
+  /* A single pixel. Enough to say the block lifted, not enough to shift the
+     numbers a cashier is reading down the column. */
+  transform: translateY(-1px);
+}
+
+/*
+ * Selected. The one state a block paints differently, because the panel beside it
+ * is showing what you picked and the two have to agree.
+ *
+ * It is set through a data attribute rather than an inline background: these rows
+ * are inline-styled, and an inline `background` would beat the class and take the
+ * glass with it.
+ */
+.stack-block[data-selected='true'] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-line);
+  box-shadow: var(--e-2);
+}
+
+@media (min-width: 900px) and (any-pointer: fine) and (prefers-reduced-transparency: no-preference) {
+  .stack-block { backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .stack-block { background-image: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-block, .stack-block:hover { transition: none; transform: none; }
+}
+
+/*
+ * The sale history, as stacked blocks.
+ *
+ * The markup is still a real table — this is tabular data and a screen reader
+ * should be told so — but every direct child has its display overridden onto a
+ * grid, which strips the implicit table roles in every engine. The component
+ * writes role="table"/"row"/"cell" back on, so the semantics survive the layout.
+ *
+ * Every selector below is scoped with `>` on purpose: an expanded row contains a
+ * SECOND table of line items, and an unscoped `tr` would flatten that one too.
+ */
+.sale-table { display: block; border-collapse: separate; border-spacing: 0; }
+.sale-table > thead,
+.sale-table > tbody { display: block; }
+
+.sale-table > tbody {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  /* The same three pixels every other stack gets, so a shadow is not sliced
+     against the scroller's edge. */
+  padding: 8px 3px 10px;
+}
+
+/* Heading row and summary row share one column ruler, so a value still sits
+   under its heading. */
+.sale-table > thead > tr,
+.sale-table > tbody > tr[data-sale-row] {
+  display: grid;
+  /* Actions fit three buttons — View, Print / PDF, Edit. At 150px the third
+     spilled left over the P&L figure. */
+  grid-template-columns: 190px 200px 1fr 1fr 1fr 214px;
+  align-items: center;
+}
+/* The heading row is given the same box as a block — the scroller's 3px, the
+   block's own 3px, and a transparent 1px standing in for its border — so both
+   grids resolve to identical column widths and a heading sits exactly over its
+   figures. */
+.sale-table > thead > tr { padding: 2px 6px; border: 1px solid transparent; }
+
+.sale-table > tbody > tr[data-sale-row] { padding: 2px 3px; }
+
+/* The expanded detail is a band beneath its block, not a block of its own —
+   it belongs to the row above and should not look like a sibling record. */
+.sale-table > tbody > tr[data-sale-detail],
+.sale-table > tbody > tr[data-sale-detail] > td { display: block; }
+
+/* The nested line-item table is left completely alone, and keeps its rules. */
+.sale-table table { border-collapse: collapse; }
+.sale-table table td, .sale-table table th { border-bottom: 1px solid var(--rule); }
+
+/* A floating pane of the same material: sheets, popovers, the payment dialog. */
+.glass-panel {
+  background: var(--glass-tint);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-rim), var(--e-3);
+}
+
+/*
+ * Refraction — the part that is actually Liquid Glass rather than frosted glass.
+ *
+ * Gated three ways, because it is the most expensive thing in this stylesheet:
+ * only where an SVG filter is accepted as a backdrop-filter (Chromium alone
+ * today, per RESEARCH/007), only on a fine pointer and a wide viewport — a
+ * standing-in-for-"not the ₹6,000 Android at the counter" test — and never when
+ * the viewer has asked for less transparency.
+ *
+ * A resizing glass element rebuilds the whole displacement map, so this is
+ * applied to chrome that does not animate its size.
+ */
+@supports (backdrop-filter: url(#glass-refraction)) {
+  @media (any-pointer: fine) and (min-width: 1100px) and (prefers-reduced-transparency: no-preference) {
+    .glass-refract {
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) url(#glass-refraction);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) url(#glass-refraction);
+    }
+  }
+}
+
+/*
+ * Accessibility, which Apple treats as part of the material rather than a
+ * bolt-on: Reduce Transparency, Increase Contrast and Reduce Motion all change
+ * how Liquid Glass renders on their platforms, so they change it here too.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-panel, .glass-refract {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .app-ground { background: var(--bg); }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --glass-tint: rgb(255 255 255 / 0.94);
+    --border: #b9c4d2;
+    --muted: #44515f;
+    --faint: #5b6a7a;
+  }
+  .glass, .glass-panel { border-bottom-color: var(--border); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  button:active:not(:disabled) { transform: none; }
+  .app-ground { transition: none; }
+}
+
+/* Scrollbars: present when in use, out of the way otherwise. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(22 32 43 / 0.16);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(22 32 43 / 0.28); background-clip: content-box; }
+
+/* The sign-in artwork is the first thing to go when the screen narrows — the
+   form is what someone came for. */
+@media (max-width: 820px) {
+  .signin-art { display: none !important; }
+}
+
+/*
+ * ------------------------------------------------------------------ phone --
+ *
+ * Controls grow rather than shrink. A 32px button is comfortable under a mouse
+ * and small under a thumb, and every one of these is something a shopkeeper
+ * presses with a customer waiting. Apple asks for 44pt, Android for 48dp; the
+ * small sizes here go up, not down.
+ *
+ * Text does not shrink either. The one thing that gives is padding, because
+ * 16px a side on a 360px screen is a tenth of the width spent on nothing.
+ *
+ * `text-size-adjust` stops mobile Safari inflating text in landscape, which it
+ * does silently and which breaks a layout that has already been measured.
+ */
+@media (max-width: 820px) {
+  :root {
+    --h-xs: 32px;
+    --h-sm: 38px;
+    --h-md: 44px;
+    --h-lg: 48px;
+    --h-xl: 54px;
+    --pad-screen: 12px;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /*
+   * A phone keyboard zooms into any field whose text is under 16px, and then
+   * leaves the page zoomed. Fields are 16px here whatever the design says.
+   */
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* A row of tabs that scrolls sideways, without a scrollbar across the chrome. */
+.scroll-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* Under the home indicator on an iPhone, and nothing anywhere else. */
+.safe-bottom { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+

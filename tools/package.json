@@ -1,0 +1,20 @@
+{
+  "name": "@myshop/tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Repository scripts. The RLS audit and the tenant audit gate CI.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "rls-audit": "tsx rls-audit.ts",
+    "tenant-audit": "tsx tenant-audit.ts"
+  },
+  "dependencies": {
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

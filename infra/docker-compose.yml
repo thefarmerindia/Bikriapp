@@ -1,0 +1,37 @@
+# Local development dependencies. Production runs the same images.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: myshop
+      POSTGRES_PASSWORD: dev_only_not_a_secret
+      POSTGRES_DB: myshop
+    ports: ['5432:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Extensions are created by packages/db/migrations/0000_extensions.sql, not by
+    # an init script — one source of truth.
+    command:
+      # RLS is the security boundary; make sure a plain restore can't silently skip it.
+      - postgres
+      - -c
+      - log_min_duration_statement=200   # surface slow queries early
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U myshop']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+    command: redis-server --appendonly yes
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:

@@ -1,0 +1,20 @@
+{
+  "name": "@myshop/site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The public landing page. No framework: one page, and a working till that borrows the product's own pricing engine.",
+  "scripts": {
+    "dev": "vite --port 5180",
+    "build": "vite build",
+    "preview": "vite preview --port 5180",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  },
+  "dependencies": {
+    "@myshop/domain": "workspace:*"
+  }
+}

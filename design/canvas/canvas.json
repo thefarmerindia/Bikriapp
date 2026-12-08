@@ -1,0 +1,17 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html",      "x": 0,    "y": 0,    "w": 1440, "h": 900, "title": "Billing terminal" },
+    { "file": "Payment.dc.html",   "x": 1560, "y": 0,    "w": 1440, "h": 900, "title": "Payment" },
+    { "file": "Offline.dc.html",   "x": 3120, "y": 0,    "w": 720,  "h": 900, "title": "Offline states" },
+    { "file": "Inventory.dc.html", "x": 0,    "y": 1060, "w": 1440, "h": 900, "title": "Inventory" },
+    { "file": "Khata.dc.html",     "x": 1560, "y": 1060, "w": 1440, "h": 900, "title": "Khata ledger" },
+    { "file": "Dashboard.dc.html", "x": 3120, "y": 1060, "w": 1440, "h": 900, "title": "Profit & loss" }
+  ],
+  "annotations": [
+    { "id": "note-glass", "x": 0, "y": -150, "w": 460,
+      "text": "Glass lives on the top bar only. Every scrolling surface below it is opaque — backdrop-filter forces the compositor to redraw everything beneath it each frame, which drops frames on a budget Android tablet. ADR-009." },
+    { "id": "note-total", "x": 500, "y": -150, "w": 440,
+      "text": "The amount due is the largest element on screen and nothing competes with it. Numbers use tabular figures and Indian lakh grouping." }
+  ],
+  "launch": { "view": "canvas" }
+}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap">
+  <style>
+    body { margin:0; font-family:'IBM Plex Sans','IBM Plex Sans Devanagari',system-ui,sans-serif;
+           color:#16202b; background:#f6f8fb; -webkit-font-smoothing:antialiased; }
+    a { color:#1668c9; } a:hover { color:#0f4f9b; }
+    .num { font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width:720px; height:900px; display:flex; flex-direction:column; gap:16px; padding:22px;
+            background:linear-gradient(160deg,#eef4fc 0%,#f6f8fb 38%,#f4f7fa 100%);">
+
+  <div style="display:flex; flex-direction:column; gap:5px;">
+    <span style="font-size:16px; font-weight:600; letter-spacing:-0.01em;">Connection states</span>
+    <span style="font-size:12.5px; color:#61707f; line-height:1.5;">Being offline is normal at a counter, not an error. The badge stays calm and never
+      implies something is broken — it only turns amber when the shop must act.</span>
+  </div>
+
+  <!-- Badge variants -->
+  <div style="background:#fff; border:1px solid #e3e9f0; border-radius:14px; padding:6px 16px;">
+    <sc-for list="{{badges}}" as="b" hint-placeholder-count="4">
+      <div style="display:flex; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid {{b.rule}};">
+        <div style="display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px;
+                    background:{{b.bg}}; border:1px solid {{b.border}}; flex-shrink:0;">
+          <div style="width:6px; height:6px; border-radius:50%; background:{{b.dot}};"></div>
+          <span style="font-size:11.5px; color:{{b.ink}}; font-weight:500;">{{b.label}}</span>
+        </div>
+        <span style="font-size:12.5px; color:#61707f; line-height:1.45;">{{b.meaning}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- Sync queue -->
+  <div style="background:#fff; border:1px solid #e3e9f0; border-radius:14px; overflow:hidden;">
+    <div style="padding:15px 18px; border-bottom:1px solid #eef1f5; display:flex; align-items:center; gap:11px;">
+      <div style="width:34px; height:34px; border-radius:9px; background:#eef3f8; display:flex;
+                  align-items:center; justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4d5c6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-7.5-4"/><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 7.5 4"/><path d="M19.5 3v4h-4M4.5 21v-4h4"/></svg>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:2px; flex-grow:1;">
+        <span style="font-size:13.5px; font-weight:600;">7 bills waiting to sync</span>
+        <span style="font-size:11.5px; color:#8494a3;">Nothing is lost. They upload the moment the connection returns.</span>
+      </div>
+      <span class="num" style="font-size:11.5px; color:#8494a3;">₹16,840.00</span>
+    </div>
+    <sc-for list="{{queue}}" as="q" hint-placeholder-count="4">
+      <div style="display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid #f2f5f8;">
+        <div style="width:7px; height:7px; border-radius:50%; background:{{q.dot}}; flex-shrink:0;"></div>
+        <span class="num" style="font-size:12px; font-weight:500; width:132px;">{{q.no}}</span>
+        <span class="num" style="font-size:12px; color:#61707f; flex-grow:1;">{{q.time}}</span>
+        <span class="num" style="font-size:12.5px; font-weight:500;">{{q.amount}}</span>
+        <span style="font-size:11px; color:{{q.ink}}; width:74px; text-align:right;">{{q.state}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- Capability during an outage -->
+  <div style="background:#fff; border:1px solid #e3e9f0; border-radius:14px; padding:16px 18px;
+              display:flex; flex-direction:column; gap:12px;">
+    <span style="font-size:13px; font-weight:600;">While the connection is down</span>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px 20px;">
+      <sc-for list="{{caps}}" as="c" hint-placeholder-count="6">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <span style="color:{{c.ink}}; display:flex; flex-shrink:0;">
+            <sc-if value="{{c.works}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></sc-if>
+            <sc-if value="{{c.blocked}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></sc-if>
+          </span>
+          <span style="font-size:12.5px; color:#4d5c6b;">{{c.label}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- The one real offline limit -->
+  <div style="background:#fffaf0; border:1px solid #f0e0bc; border-radius:14px; padding:16px 18px;
+              display:flex; gap:12px;">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#b0780c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <span style="font-size:13px; font-weight:600; color:#8a5d09;">92 invoice numbers left on this counter</span>
+      <span style="font-size:12.5px; color:#8a5d09; line-height:1.5; opacity:0.9;">Each counter bills from a reserved block of numbers so two offline devices can never
+        issue the same one. Reconnect within about 4 days of billing to draw the next block.</span>
+      <div style="height:6px; border-radius:999px; background:#f0e0bc; margin-top:4px; overflow:hidden;">
+        <div style="width:18.4%; height:100%; background:#b0780c; border-radius:999px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex-grow:1;"></div>
+  <span style="font-size:11.5px; color:#8494a3; line-height:1.5;">A revoked device keeps its cached permissions for at most 24 hours offline, then stops
+    issuing invoices until it reconnects. Deliberate trade-off — see PERMISSIONS.md rule 6.</span>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      badges: [
+        { label:'Synced',        meaning:'Everything on this device has reached the server.',
+          bg:'#eef3f8', border:'#dde5ee', dot:'#15855c', ink:'#4d5c6b', rule:'#f2f5f8' },
+        { label:'Syncing 3',     meaning:'Uploading in the background. Billing is never held up for it.',
+          bg:'#eef3f8', border:'#dde5ee', dot:'#1668c9', ink:'#4d5c6b', rule:'#f2f5f8' },
+        { label:'Offline · 7',   meaning:'No connection. Bills are saved on this device and queued. Calm, not red.',
+          bg:'#eef3f8', border:'#dde5ee', dot:'#8494a3', ink:'#4d5c6b', rule:'#f2f5f8' },
+        { label:'Action needed', meaning:'The only amber state: 2 bills were rejected and need the owner to look.',
+          bg:'#fdf4e3', border:'#f0e0bc', dot:'#b0780c', ink:'#8a5d09', rule:'transparent' }
+      ],
+      queue: [
+        { no:'APX2/2627/00318', time:'6 min ago',  amount:'₹2,350.00', state:'Queued',   ink:'#8494a3', dot:'#c3d0dd' },
+        { no:'APX2/2627/00317', time:'19 min ago', amount:'₹840.00',   state:'Queued',   ink:'#8494a3', dot:'#c3d0dd' },
+        { no:'APX2/2627/00316', time:'34 min ago', amount:'₹6,120.00', state:'Queued',   ink:'#8494a3', dot:'#c3d0dd' },
+        { no:'APX2/2627/00315', time:'1 hr ago',   amount:'₹1,275.00', state:'Rejected', ink:'#b0780c', dot:'#b0780c' }
+      ],
+      caps: [
+        { label:'Billing and printing',   works:true,  blocked:false, ink:'#15855c' },
+        { label:'Khata entries',          works:true,  blocked:false, ink:'#15855c' },
+        { label:'Stock deduction',        works:true,  blocked:false, ink:'#15855c' },
+        { label:'Adding and editing items', works:true, blocked:false, ink:'#15855c' },
+        { label:'WhatsApp bill sharing',  works:false, blocked:true,  ink:'#a3b0bd' },
+        { label:'Reports across stores',  works:false, blocked:true,  ink:'#a3b0bd' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

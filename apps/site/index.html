@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BikriApp — billing, stock and udhaar for Indian shops</title>
+<meta name="description" content="Billing, inventory, khata and P&amp;L for Indian retail shops. Works with no internet, keeps every shop's data in its own cloud folder, and never shows a cashier your buy price." />
+<meta property="og:title" content="BikriApp — your shop, running beautifully" />
+<meta property="og:description" content="Billing, stock, udhaar and profit for Indian shops. Works without internet. Free to start." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/src/site.css" />
+<!--
+  Every "open your shop" link points at https://app.bikriapp.com.
+
+  The page shows rather than tells: the screen in the hero bills a real cart,
+  counts its own totals, moves stock, writes the udhaar and draws the day's
+  profit — the four things the software does, in the order a shop does them.
+  Every figure in it is arithmetic the product would produce, because a demo
+  that lies about the total is a demo of different software.
+
+  Copy is deliberately thin. A shopkeeper deciding in fifteen seconds on a
+  phone reads headings and watches; the paragraphs that were here said what the
+  animation now shows.
+-->
+</head>
+<body>
+
+<!-- How far down the page you are. Two pixels, under the header, brand green. -->
+<span class="progress" aria-hidden="true"><i data-progress></i></span>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>
+      </span>
+      BikriApp
+    </a>
+    <nav class="nav">
+      <a href="#day" data-optional>A shop day</a>
+      <a href="#stores" data-optional>Multiple shops</a>
+      <a href="#plans">Plans</a>
+      <a class="btn btn-primary btn-sm" href="https://app.bikriapp.com">Open your shop</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ------------------------------------------------------------- hero -- -->
+  <section class="hero">
+    <!--
+      Two soft lights drifting behind the hero. No image, no canvas: two radial
+      gradients on a pseudo-element, moving on transform alone, so a cheap
+      phone composites them and never repaints.
+    -->
+    <span class="aurora" aria-hidden="true"></span>
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>
+          Built for Indian retail
+        </span>
+        <h1>Your shop, <span class="ink">running beautifully</span>.</h1>
+        <p class="lede">
+          Billing, stock, udhaar and profit. On the phone in your pocket, with or
+          without the internet.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://app.bikriapp.com">
+            Start free
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#day">Watch a shop day</a>
+        </div>
+        <p class="hero-note">Three fields. No card. GSTIN later, if you have one.</p>
+      </div>
+
+      <!--
+        The product, billing itself.
+
+        Four panes on the real tab strip, cycling. Every number is computed the
+        way the software computes it — ₹1,060.00 inclusive of 5% and 18% GST is
+        ₹986.96 taxable and ₹73.04 tax, and the profit bars are revenue with
+        cost taken out. Script in src/site.js; with motion turned off it holds
+        on the bill, fully drawn.
+      -->
+      <div class="mock-col">
+      <div class="mock" id="demo" role="img"
+           aria-label="The BikriApp app, showing itself: a bill of four items totalling ₹1,060.00 with the GST split out, the stock moving, a customer's udhaar adding up, and the week's profit drawn inside the revenue.">
+        <div class="mock-bar" aria-hidden="true">
+          <span class="mock-dot">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+          </span>
+          <span class="mock-shop">Verify Kirana</span>
+          <span class="mock-tabs" data-tabs style="--dwell: 4s">
+            <span class="mock-tab on" data-tab="bill">Billing</span>
+            <span class="mock-tab" data-tab="stock">Inventory</span>
+            <span class="mock-tab" data-tab="khata">Khata</span>
+            <span class="mock-tab" data-tab="pnl">Profit &amp; loss</span>
+          </span>
+          <span class="mock-sync" data-sync><i></i> <span data-sync-text>Saved to cloud</span></span>
+        </div>
+
+        <div class="mock-stage" aria-hidden="true">
+
+          <!-- ---------------------------------------------------- billing -- -->
+          <!--
+            A till, not a picture of one.
+
+            The shelf is real: tap an item and it goes on the bill, tap again
+            for a second one, and the totals move. They are computed by
+            `computeLine` from @myshop/domain — the same function the shop's
+            own till calls, imported, not reimplemented. That is the claim
+            this page makes about the software, so the page had better be able
+            to make it about itself.
+
+            It plays itself until somebody touches it, and then it is theirs.
+          -->
+          <div class="pane on" data-pane="bill">
+            <div class="mock-body">
+              <div class="mock-lines">
+                <div class="mock-head">
+                  <b>Bill lines</b><span data-count>0 items</span>
+                  <span class="mock-gst">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>
+                    Incl. GST
+                  </span>
+                </div>
+                <div data-lines>
+                  <div class="mock-line" data-line data-sku="atta">
+                    <span class="nm">Aashirvaad Atta 5kg<br /><span class="meta">285.00 × <b data-qty>1</b> · GST 5%</span></span>
+                    <span class="amt num" data-amt>285.00</span>
+                  </div>
+                  <div class="mock-line" data-line data-sku="butter">
+                    <span class="nm">Amul Butter 500g<br /><span class="meta">285.00 × <b data-qty>1</b> · GST 5%</span></span>
+                    <span class="amt num" data-amt>285.00</span>
+                  </div>
+                  <div class="mock-line" data-line data-sku="surf">
+                    <span class="nm">Surf Excel Easy Wash 1kg<br /><span class="meta">215.00 × <b data-qty>1</b> · GST 18%</span></span>
+                    <span class="amt num" data-amt>215.00</span>
+                  </div>
+                  <div class="mock-line" data-line data-sku="tea">
+                    <span class="nm">Red Label Tea 500g<br /><span class="meta">275.00 × <b data-qty>1</b> · GST 5%</span></span>
+                    <span class="amt num" data-amt>275.00</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mock-totals">
+                <div class="mock-row"><span>Taxable value</span><span class="num" data-money="98696" data-total="taxable">₹0.00</span></div>
+                <div class="mock-row"><span>GST</span><span class="num" data-money="7304" data-total="tax">₹0.00</span></div>
+                <div class="mock-split"><span>CGST + SGST</span><span class="num" data-total="split">₹36.53 + ₹36.51</span></div>
+                <div class="mock-due">
+                  <span>Amount due</span>
+                  <b class="num" data-money="106000" data-total="due">₹0.00</b>
+                  <em class="num" data-invno>SHR1/2627/00003</em>
+                </div>
+                <div class="mock-pay" data-pay>Take payment</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- -------------------------------------------------- inventory -- -->
+          <div class="pane" data-pane="stock">
+            <div class="pane-pad">
+              <div class="pane-head"><b>Stock, as it moves</b><span>Counter 1 · live</span></div>
+              <div class="bars">
+                <div class="bar-row" data-bar style="--fill: 74%">
+                  <span class="bar-nm">Aashirvaad Atta 5kg</span>
+                  <span class="bar-track"><i></i></span>
+                  <span class="bar-qty num">37</span>
+                </div>
+                <div class="bar-row" data-bar style="--fill: 52%">
+                  <span class="bar-nm">Amul Butter 500g</span>
+                  <span class="bar-track"><i></i></span>
+                  <span class="bar-qty num">26</span>
+                </div>
+                <div class="bar-row low" data-bar style="--fill: 12%">
+                  <span class="bar-nm">Surf Excel 1kg</span>
+                  <span class="bar-track"><i></i></span>
+                  <span class="bar-qty num">6</span>
+                </div>
+                <div class="bar-row" data-bar style="--fill: 88%">
+                  <span class="bar-nm">Red Label Tea 500g</span>
+                  <span class="bar-track"><i></i></span>
+                  <span class="bar-qty num">44</span>
+                </div>
+              </div>
+              <p class="pane-foot">Every movement is a row you can read back. Nothing is typed over.</p>
+            </div>
+          </div>
+
+          <!-- ------------------------------------------------------ khata -- -->
+          <div class="pane" data-pane="khata">
+            <div class="pane-pad">
+              <div class="pane-head"><b>Ram Traders</b><span>Udhaar · Kothrud</span></div>
+              <div class="ledger">
+                <div class="led" data-led><span>Bill SHR1/00003</span><b class="num">+₹1,060.00</b></div>
+                <div class="led" data-led><span>Cash received</span><b class="num pay">−₹600.00</b></div>
+                <div class="led" data-led><span>Bill SHR1/00021</span><b class="num">+₹340.00</b></div>
+              </div>
+              <div class="led-total" data-led>
+                <span>Balance</span><b class="num" data-money="80000">₹0.00</b>
+              </div>
+              <p class="pane-foot">A balance is the sum of its entries — never a number that can drift.</p>
+            </div>
+          </div>
+
+          <!-- ------------------------------------------------ profit/loss -- -->
+          <div class="pane" data-pane="pnl">
+            <div class="pane-pad">
+              <div class="pane-head"><b>Revenue a day</b><span>Profit in orange</span></div>
+              <div class="chart" data-chart>
+                <!--
+                  Seven days. --h is the day's revenue against the best day,
+                  --p the share of it the shop kept. The shares average the
+                  27.6% the two figures below state, so the picture and the
+                  numbers are the same claim.
+                -->
+                <span class="col" style="--h: 46%; --p: 26%"><i class="rest"></i><i class="profit"></i></span>
+                <span class="col" style="--h: 68%; --p: 22%"><i class="rest"></i><i class="profit"></i></span>
+                <span class="col" style="--h: 39%; --p: 35%"><i class="rest"></i><i class="profit"></i></span>
+                <span class="col" style="--h: 85%; --p: 25%"><i class="rest"></i><i class="profit"></i></span>
+                <span class="col" style="--h: 57%; --p: 31%"><i class="rest"></i><i class="profit"></i></span>
+                <span class="col" style="--h: 96%; --p: 27%"><i class="rest"></i><i class="profit"></i></span>
+                <span class="col" style="--h: 72%; --p: 27%"><i class="rest"></i><i class="profit"></i></span>
+              </div>
+              <div class="pnl-figs">
+                <span><em>Revenue</em><b class="num" data-money="1993000">₹0.00</b></span>
+                <span><em>Profit</em><b class="num profit-ink" data-money="549850">₹0.00</b></span>
+              </div>
+              <p class="pane-foot">GST taken out first. It was never your money.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!--
+        The one claim on this page that is about the page itself. Nothing to
+        press: it says where the numbers above came from, and anybody who
+        doubts it can read src/site.js.
+      -->
+      <p class="mock-note">
+        Every figure on that screen is computed by <code>computeLine</code> from the
+        shop's own pricing engine — one package, imported here, not a second copy
+        written for a website. The odd paisa in the CGST split is where it lands.
+      </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------- facts -- -->
+  <section class="strip">
+    <div class="wrap facts-row" data-reveal>
+      <span class="fact-chip"><b data-tick="0">0</b> seconds of internet needed to bill</span>
+      <span class="fact-chip"><b data-tick="4">0</b> screens: bill, stock, khata, profit</span>
+      <span class="fact-chip"><b data-tick="100">0</b> bills a day, free forever</span>
+      <span class="fact-chip"><b>₹0.01</b> exact — money is never a decimal</span>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------- a shop day -- -->
+  <section class="section" id="day">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <span class="kicker">A day at the shop</span>
+        <h2>Shutter up to shutter down.</h2>
+      </div>
+
+      <div class="daypart" data-day>
+        <span class="day-rail" aria-hidden="true"><i data-rail></i></span>
+
+        <!--
+          The shop cat, walking the day.
+          
+          Tied to the scroll rather than looping on its own, which is the whole
+          difference between a mascot and a detail: it moves when you move, it
+          stops when you stop, and by 9 pm it has crossed the day with you. A
+          silhouette in one ink at 30px — a shop cat noticed out of the corner
+          of an eye, not a character asking to be looked at.
+        -->
+        <span class="cat" data-cat aria-hidden="true">
+          <!--
+            One silhouette, drawn rather than assembled: the back dips behind
+            the shoulder and rises over the haunch, which is the line that
+            says cat rather than loaf. Head and body overlap in the same fill
+            so there is no seam at the neck. Legs and tail are separate only
+            because they move.
+          -->
+          <svg viewBox="0 0 64 40" width="46" height="29" fill="currentColor" aria-hidden="true">
+            <path class="tail" d="M14.5 24.5 C 7.5 25, 3 20, 3.6 13.5 C 4 9.6, 6.6 7.4, 9 7"
+                  fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round"/>
+            <g class="leg leg-b"><path d="M21.6 27h3.6v10.2a1.8 1.8 0 0 1-3.6 0z"/></g>
+            <g class="leg leg-d"><path d="M42.4 27h3.6v10.2a1.8 1.8 0 0 1-3.6 0z"/></g>
+            <g class="body">
+              <path d="M48.8 27.6
+                       C 49.4 22, 48 18.4, 44.2 16.8
+                       C 38 14.4, 29.4 14, 23.6 15.6
+                       C 18.4 17, 14.8 20.2, 14.1 24.4
+                       C 13.6 27.2, 14.6 29.6, 17 30.2
+                       L 43.6 30.2
+                       C 46.8 30.2, 48.6 29.4, 48.8 27.6 Z"/>
+              <g class="head">
+                <circle cx="51.8" cy="15.2" r="6.6"/>
+                <circle cx="57.2" cy="17.6" r="3.4"/>
+                <path d="M46.4 11.4 47.4 5.6 51.8 9.4 Z"/>
+                <path d="M56.4 10.6 57.4 5.2 52.6 8.4 Z"/>
+              </g>
+            </g>
+            <g class="leg leg-a"><path d="M17 27h3.6v10.2a1.8 1.8 0 0 1-3.6 0z"/></g>
+            <g class="leg leg-c"><path d="M38.2 27h3.6v10.2a1.8 1.8 0 0 1-3.6 0z"/></g>
+          </svg>
+        </span>
+        <article class="moment" data-reveal>
+          <span class="moment-time">7 am</span>
+          <h3>You open</h3>
+          <p>Stock is where you left it. The day starts at zero on its own.</p>
+        </article>
+        <article class="moment" data-reveal>
+          <span class="moment-time">Noon</span>
+          <h3>The rush</h3>
+          <p>The internet drops. The queue never finds out.</p>
+        </article>
+        <article class="moment" data-reveal>
+          <span class="moment-time">9 pm</span>
+          <h3>You close</h3>
+          <p>Today's profit, to the paisa. Your cashier saw none of it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------- modules -- -->
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <span class="kicker">What you get</span>
+        <h2>Everything in one place.</h2>
+      </div>
+
+      <div class="grid">
+        <article class="card" data-reveal>
+          <div class="card-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h2l2.5 12h10L21 7H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg></div>
+          <h3>Billing</h3>
+          <p>Scan it or tap it. Split across cash, UPI, card and udhaar.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
+          <h3>Inventory</h3>
+          <p>Retail and wholesale, quantity breaks, photos. Stock that adds up.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M9 9h6M9 13h4"/></svg></div>
+          <h3>Khata</h3>
+          <p>Udhaar that follows the customer across every shop you own.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg></div>
+          <h3>Profit &amp; loss</h3>
+          <p>Real profit. GST out, the cost the bill actually carried in.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg></div>
+          <h3>Sale history</h3>
+          <p>Every bill, searchable. Two tills, two series, never a collision.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div>
+          <h3>Staff &amp; access</h3>
+          <p>Cashier, manager, accountant — or your own mix. Cost price stays yours.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------- multi-store -- -->
+  <section class="section section-mesh" id="stores">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <span class="kicker">More than one shop</span>
+        <h2>One shop or ten.</h2>
+      </div>
+
+      <div class="split">
+        <article class="arrangement" data-reveal>
+          <h3>Same stock</h3>
+          <p>Two counters, one backroom. Sell it at one and the other sees it gone.</p>
+          <div class="flowline">
+            <span class="stack">
+              <span class="node">Counter 1</span>
+              <span class="node">Counter 2</span>
+            </span>
+            <span class="wire" aria-hidden="true"><i></i></span>
+            <span class="node pool">One stock pool</span>
+          </div>
+        </article>
+
+        <article class="arrangement" data-reveal>
+          <h3>Separate stock</h3>
+          <p>Two outlets across town. Each reorders on its own; transfers conserve every unit.</p>
+          <div class="flowline">
+            <span class="stack">
+              <span class="node">MG Road</span>
+              <span class="node">Kothrud</span>
+            </span>
+            <span class="wire" aria-hidden="true"><i></i></span>
+            <span class="stack">
+              <span class="node pool">MG Road stock</span>
+              <span class="node pool alt">Kothrud stock</span>
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <ul class="checks" data-reveal>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>
+          <span><b>Group figures are recomputed, not averaged</b> — and shared stock is counted once.</span>
+        </li>
+        <li>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>
+          <span><b>Rent belongs to the outlet that pays it</b>, so one branch never flatters another.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------- plans -- -->
+  <!--
+    Limits mirror packages/domain/src/plans.ts and are enforced server-side on
+    save. Prices mirror pricePaise there, so the page and the product cannot
+    drift apart.
+
+    The support column is a PROMISE, not code — nothing in the software checks a
+    plan before answering a message. It is here because it is what the tiers are
+    actually being sold on, and it has to be honoured by a person.
+  -->
+  <section class="section section-alt" id="plans">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <span class="kicker">Plans</span>
+        <h2>Every plan has every feature.</h2>
+        <p>You are only choosing how many bills a day, and how closely we look after you.</p>
+      </div>
+
+      <div class="table-scroll" data-reveal>
+        <table class="plans-table">
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Bills a day</th>
+              <th scope="col">Every feature</th>
+              <th scope="col">Support</th>
+              <th scope="col">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-featured">
+              <th scope="row">Starter</th>
+              <td><b>100</b></td>
+              <td class="yes">Included</td>
+              <td>Email support</td>
+              <td class="price">Free</td>
+            </tr>
+            <tr>
+              <th scope="row">Growth</th>
+              <td><b>500</b></td>
+              <td class="yes">Included</td>
+              <td>Priority email</td>
+              <td class="price">₹1,000<span>/mo</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Pro</th>
+              <td><b>1,000</b></td>
+              <td class="yes">Included</td>
+              <td>WhatsApp support</td>
+              <td class="price">₹1,900<span>/mo</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Scale</th>
+              <td><b>5,000</b></td>
+              <td class="yes">Included</td>
+              <td>Personal support</td>
+              <td class="price">₹3,000<span>/mo</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Unlimited</th>
+              <td><b>No cap</b></td>
+              <td class="yes">Included</td>
+              <td>Features built for you</td>
+              <td class="price">Contact us</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="plans-foot">
+        The day resets at midnight and nothing is ever lost — a bill over the limit
+        stays on your device. Change plan any time under Manage &rarr; Plan.
+      </p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ closing -- -->
+  <section class="section">
+    <div class="wrap">
+      <div class="cta" data-reveal>
+        <h2>Ready when you are.</h2>
+        <p>Try it with sample stock first. Nothing to lose.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://app.bikriapp.com">
+            Start free
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#day">See a shop day</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>
+      </span>
+      BikriApp
+    </a>
+    <p>Billing, stock, khata and P&amp;L for Indian retail.</p>
+    <nav class="footer-links">
+      <a href="#day">A shop day</a>
+      <a href="#stores">Multiple shops</a>
+      <a href="https://app.bikriapp.com">Open your shop</a>
+    </nav>
+  </div>
+</footer>
+
+<script type="module" src="/src/site.js"></script>
+</body>
+</html>

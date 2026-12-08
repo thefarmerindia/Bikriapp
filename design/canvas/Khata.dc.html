@@ -1,0 +1,157 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap">
+  <style>
+    body { margin:0; font-family:'IBM Plex Sans','IBM Plex Sans Devanagari',system-ui,sans-serif;
+           color:#16202b; background:#f6f8fb; -webkit-font-smoothing:antialiased; }
+    a { color:#1668c9; } a:hover { color:#0f4f9b; }
+    .num { font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width:1440px; height:900px; display:flex; flex-direction:column;
+            background:linear-gradient(160deg,#eef4fc 0%,#f6f8fb 38%,#f4f7fa 100%);">
+  <div style="height:60px; flex-shrink:0; display:flex; align-items:center; gap:12px; padding:0 20px;
+              background:rgba(255,255,255,0.72); backdrop-filter:blur(20px) saturate(180%);
+              border-bottom:1px solid rgba(22,32,43,0.08);">
+    <span style="font-size:13.5px; font-weight:600;">Khata</span>
+    <span style="font-size:12px; color:#8494a3;">· खाता</span>
+    <div style="flex-grow:1;"></div>
+    <div style="display:flex; align-items:center; gap:16px;">
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:1px;">
+        <span style="font-size:10px; color:#8494a3; letter-spacing:0.04em;">YOU WILL GET</span>
+        <span class="num" style="font-size:15px; font-weight:600; color:#c23f2e;">₹1,24,850.00</span>
+      </div>
+      <div style="width:1px; height:26px; background:#dde5ee;"></div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:1px;">
+        <span style="font-size:10px; color:#8494a3; letter-spacing:0.04em;">YOU WILL GIVE</span>
+        <span class="num" style="font-size:15px; font-weight:600; color:#15855c;">₹18,200.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex-grow:1; display:flex; min-height:0; padding:16px 20px 20px; gap:16px;">
+
+    <!-- Party list -->
+    <div style="width:326px; flex-shrink:0; background:#fff; border:1px solid #e3e9f0; border-radius:14px;
+                display:flex; flex-direction:column; overflow:hidden;">
+      <div style="padding:12px 14px; border-bottom:1px solid #eef1f5; display:flex; align-items:center; gap:8px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8494a3" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span style="font-size:12.5px; color:#9aa8b6;">Search by name or phone…</span>
+      </div>
+      <sc-for list="{{parties}}" as="p" hint-placeholder-count="7">
+        <div style="display:flex; align-items:center; gap:11px; padding:12px 14px; border-bottom:1px solid #f2f5f8;
+                    background:{{p.bg}}; border-left:3px solid {{p.mark}};">
+          <div style="width:34px; height:34px; border-radius:50%; background:{{p.avBg}}; color:{{p.avInk}};
+                      display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600;">{{p.initials}}</div>
+          <div style="display:flex; flex-direction:column; gap:2px; flex-grow:1; min-width:0;">
+            <span style="font-size:13px; font-weight:500;">{{p.name}}</span>
+            <span style="font-size:10.5px; color:#8494a3;">{{p.when}}</span>
+          </div>
+          <span class="num" style="font-size:13px; font-weight:600; color:{{p.ink}};">{{p.amount}}</span>
+        </div>
+      </sc-for>
+      <div style="flex-grow:1;"></div>
+    </div>
+
+    <!-- Statement -->
+    <div style="flex-grow:1; background:#fff; border:1px solid #e3e9f0; border-radius:14px;
+                display:flex; flex-direction:column; overflow:hidden; min-width:0;">
+      <div style="padding:16px 20px; border-bottom:1px solid #eef1f5; display:flex; align-items:center; gap:13px;">
+        <div style="width:42px; height:42px; border-radius:50%; background:#fdecea; color:#c23f2e;
+                    display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:600;">RT</div>
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <span style="font-size:15px; font-weight:600;">Ramesh Traders</span>
+          <span class="num" style="font-size:11.5px; color:#8494a3;">+91 98765 43210 · since Mar 2024</span>
+        </div>
+        <div style="flex-grow:1;"></div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px;">
+          <span style="font-size:10px; color:#8494a3; letter-spacing:0.05em;">BALANCE</span>
+          <span class="num" style="font-size:22px; font-weight:600; color:#c23f2e; letter-spacing:-0.02em;">₹4,280.00</span>
+        </div>
+        <div style="height:38px; padding:0 14px; border-radius:10px; background:#fff; border:1px solid #dde5ee;
+                    display:flex; align-items:center; gap:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4d5c6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-11.9 7.6L3 21l1.9-6.1A8.4 8.4 0 1 1 21 11.5z"/></svg>
+          <span style="font-size:12.5px; font-weight:500; color:#4d5c6b;">Remind</span>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:104px 1fr 116px 116px 128px; padding:9px 20px;
+                  border-bottom:1px solid #e3e9f0; background:#fafbfd;">
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em;">DATE</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em;">DETAIL</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">GAVE</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">GOT</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">BALANCE</div>
+      </div>
+
+      <sc-for list="{{entries}}" as="e" hint-placeholder-count="7">
+        <div style="display:grid; grid-template-columns:104px 1fr 116px 116px 128px; align-items:center;
+                    padding:12px 20px; border-bottom:1px solid #f2f5f8;">
+          <span class="num" style="font-size:11.5px; color:#61707f;">{{e.date}}</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:13px;">{{e.detail}}</span>
+            <sc-if value="{{e.reversal}}" hint-placeholder-val="{{ true }}">
+              <span style="font-size:9.5px; font-weight:600; letter-spacing:0.04em; color:#61707f;
+                           background:#eef1f5; border:1px solid #dde5ee; padding:1.5px 6px; border-radius:5px;">REVERSAL</span>
+            </sc-if>
+          </div>
+          <span class="num" style="font-size:12.5px; text-align:right; color:#c23f2e;">{{e.debit}}</span>
+          <span class="num" style="font-size:12.5px; text-align:right; color:#15855c;">{{e.credit}}</span>
+          <span class="num" style="font-size:12.5px; text-align:right; font-weight:600;">{{e.balance}}</span>
+        </div>
+      </sc-for>
+
+      <div style="flex-grow:1;"></div>
+      <div style="padding:11px 20px; border-top:1px solid #eef1f5; display:flex; align-items:center; gap:9px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8494a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
+        <span style="font-size:11.5px; color:#8494a3;">Balance is the sum of these entries, never a stored number. Corrections appear as reversals.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const party = (initials,name,when,amount,owes,active) => ({
+      initials, name, when, amount,
+      ink: owes ? '#c23f2e' : '#15855c',
+      avBg: owes ? '#fdecea' : '#eef7f2',
+      avInk: owes ? '#c23f2e' : '#15855c',
+      bg: active ? '#f7fafd' : '#fff',
+      mark: active ? '#1668c9' : 'transparent'
+    });
+    return {
+      parties: [
+        party('RT','Ramesh Traders','2 days ago','₹4,280.00',true,true),
+        party('SG','Sunita General','yesterday','₹1,150.00',true,false),
+        party('MK','Mohan Kumar','5 days ago','₹720.00',true,false),
+        party('AS','Anil Sweets','today','₹8,400.00',false,false),
+        party('VD','Vijay Dairy','1 week ago','₹2,960.00',true,false),
+        party('PS','Priya Stores','3 days ago','₹540.00',true,false),
+        party('NB','Nandi Bakery','today','₹3,100.00',false,false)
+      ],
+      entries: [
+        { date:'08 Sep',  detail:'Bill APX2/2627/00318',   debit:'2,350.00', credit:'—',        balance:'4,280.00', reversal:false },
+        { date:'06 Sep',  detail:'Cash received',           debit:'—',        credit:'1,500.00', balance:'1,930.00', reversal:false },
+        { date:'04 Sep',  detail:'Bill APX1/2627/00291',   debit:'1,820.00', credit:'—',        balance:'3,430.00', reversal:false },
+        { date:'02 Sep',  detail:'Wrong entry corrected',   debit:'—',        credit:'240.00',   balance:'1,610.00', reversal:true  },
+        { date:'02 Sep',  detail:'Bill APX1/2627/00274',   debit:'240.00',   credit:'—',        balance:'1,850.00', reversal:false },
+        { date:'30 Aug',  detail:'UPI received',            debit:'—',        credit:'2,000.00', balance:'1,610.00', reversal:false },
+        { date:'28 Aug',  detail:'Bill APX1/2627/00248',   debit:'3,610.00', credit:'—',        balance:'3,610.00', reversal:false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

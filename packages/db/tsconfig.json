@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    // Typecheck only — drizzle-kit and tsx do their own transpilation, so this
+    // project never emits and needs no rootDir/outDir.
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src/**/*.ts", "drizzle.config.ts"]
+}

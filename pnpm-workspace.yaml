@@ -1,0 +1,10 @@
+# The platform workspace. Deliberately excludes client/ and server/ —
+# the prototype is npm-managed, frozen, and must keep running untouched.
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  - 'tools'
+
+# esbuild is vitest's bundler and needs its postinstall to fetch a platform binary.
+allowBuilds:
+  esbuild: true

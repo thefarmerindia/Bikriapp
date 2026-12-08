@@ -1,0 +1,20 @@
+{
+  "name": "@myshop/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Money, tax and pricing. Runs unchanged on the device and on the server.",
+  "main": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^2.1.8",
+    "fast-check": "^3.23.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

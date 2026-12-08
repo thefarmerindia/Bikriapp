@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap">
+  <style>
+    body { margin:0; font-family:'IBM Plex Sans','IBM Plex Sans Devanagari',system-ui,sans-serif;
+           color:#16202b; background:#f6f8fb; -webkit-font-smoothing:antialiased; }
+    a { color:#1668c9; } a:hover { color:#0f4f9b; }
+    .num { font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width:1440px; height:900px; display:flex; flex-direction:column;
+            background:linear-gradient(160deg,#eef4fc 0%,#f6f8fb 38%,#f4f7fa 100%);">
+  <div style="height:60px; flex-shrink:0; display:flex; align-items:center; gap:14px; padding:0 20px;
+              background:rgba(255,255,255,0.72); backdrop-filter:blur(20px) saturate(180%);
+              border-bottom:1px solid rgba(22,32,43,0.08);">
+    <span style="font-size:13.5px; font-weight:600;">Inventory</span>
+    <div style="display:flex; gap:2px; background:#eef3f8; padding:2px; border-radius:9px;">
+      <span style="font-size:12px; font-weight:500; color:#16202b; background:#fff; padding:5px 12px; border-radius:7px; box-shadow:0 1px 2px rgba(22,32,43,0.06);">All items</span>
+      <span style="font-size:12px; color:#61707f; padding:5px 12px;">Low stock</span>
+      <span style="font-size:12px; color:#61707f; padding:5px 12px;">Dead stock</span>
+    </div>
+    <div style="flex-grow:1;"></div>
+    <div style="display:flex; align-items:center; gap:8px; height:34px; padding:0 12px; background:#fff;
+                border:1px solid #dde5ee; border-radius:9px; width:230px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8494a3" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span style="font-size:12.5px; color:#9aa8b6;">Search 1,284 items…</span>
+    </div>
+    <div style="height:34px; padding:0 14px; border-radius:9px; background:#1668c9; display:flex;
+                align-items:center; gap:7px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
+      <span style="font-size:12.5px; font-weight:600; color:#fff;">Add item</span>
+    </div>
+  </div>
+
+  <div style="padding:16px 20px 0; display:flex; gap:12px;">
+    <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+      <div style="flex-grow:1; background:#fff; border:1px solid #e3e9f0; border-radius:12px; padding:14px 16px;
+                  display:flex; flex-direction:column; gap:5px;">
+        <span style="font-size:11px; color:#8494a3; letter-spacing:0.04em; font-weight:500;">{{s.label}}</span>
+        <span class="num" style="font-size:24px; font-weight:600; color:{{s.ink}}; letter-spacing:-0.02em;">{{s.value}}</span>
+        <span style="font-size:11px; color:#8494a3;">{{s.note}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="flex-grow:1; padding:14px 20px 20px; min-height:0;">
+    <div style="height:100%; background:#fff; border:1px solid #e3e9f0; border-radius:14px; overflow:hidden;
+                display:flex; flex-direction:column;">
+      <div style="display:grid; grid-template-columns:1fr 96px 92px 104px 112px 96px; padding:10px 18px;
+                  border-bottom:1px solid #e3e9f0; background:#fafbfd;">
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em;">ITEM</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">IN STOCK</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">COST</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">RETAIL</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">WHOLESALE</div>
+        <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em; text-align:right;">MARGIN</div>
+      </div>
+
+      <sc-for list="{{items}}" as="i" hint-placeholder-count="8">
+        <div style="display:grid; grid-template-columns:1fr 96px 92px 104px 112px 96px; align-items:center;
+                    padding:12px 18px; border-bottom:1px solid #eef1f5; background:{{i.bg}};">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:13.5px; font-weight:500;">{{i.name}}</span>
+              <sc-if value="{{i.low}}" hint-placeholder-val="{{ true }}">
+                <span style="font-size:9.5px; font-weight:600; letter-spacing:0.04em; color:#b0780c;
+                             background:#fdf4e3; border:1px solid #f0e0bc; padding:1.5px 6px; border-radius:5px;">LOW STOCK</span>
+              </sc-if>
+            </div>
+            <span class="num" style="font-size:10.5px; color:#8494a3;">{{i.sku}} · HSN {{i.hsn}} · GST {{i.gst}}</span>
+          </div>
+          <div class="num" style="font-size:13px; text-align:right; font-weight:500; color:{{i.stockInk}};">{{i.stock}}</div>
+          <div class="num" style="font-size:12.5px; text-align:right; color:#61707f;">{{i.cost}}</div>
+          <div class="num" style="font-size:13px; text-align:right; font-weight:500;">{{i.retail}}</div>
+          <div class="num" style="font-size:13px; text-align:right; color:{{i.wsInk}};">{{i.wholesale}}</div>
+          <div class="num" style="font-size:12.5px; text-align:right; font-weight:600; color:#15855c;">{{i.margin}}</div>
+        </div>
+      </sc-for>
+
+      <div style="flex-grow:1;"></div>
+      <div style="padding:11px 18px; border-top:1px solid #eef1f5; display:flex; align-items:center; gap:9px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8494a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
+        <span style="font-size:11.5px; color:#8494a3;">Cost and margin are hidden from staff without the <span style="color:#4d5c6b; font-weight:500;">cost.view</span> permission.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const mk = (name,sku,hsn,gst,stock,cost,retail,ws,margin,low) => ({
+      name, sku, hsn, gst, stock, cost, retail, wholesale: ws, margin, low,
+      bg: low ? '#fffdf7' : '#fff',
+      stockInk: low ? '#b0780c' : '#16202b',
+      wsInk: ws === '—' ? '#c3d0dd' : '#16202b'
+    });
+    return {
+      stats: [
+        { label:'TOTAL ITEMS',      value:'1,284',      note:'across 2 stores',      ink:'#16202b' },
+        { label:'STOCK VALUE',      value:'₹8,42,600',  note:'at cost',              ink:'#16202b' },
+        { label:'LOW STOCK',        value:'23',         note:'need reordering',      ink:'#b0780c' },
+        { label:'DEAD STOCK',       value:'11',         note:'no sale in 90 days',   ink:'#c23f2e' }
+      ],
+      items: [
+        mk('Aashirvaad Atta 5kg','ATT-5K','1101','5%','48','232.00','285.00','268.00','18.6%',false),
+        mk('Tata Salt 1kg','SLT-1K','2501','5%','6','21.50','28.00','—','23.2%',true),
+        mk('Amul Butter 500g','BTR-500','0405','5%','22','241.00','285.00','—','15.4%',false),
+        mk('Colgate Strong Teeth 200g','CLG-200','3306','18%','64','88.00','115.00','104.00','23.5%',false),
+        mk('Surf Excel Easy Wash 1kg','SRF-1K','3402','18%','9','168.00','215.00','195.00','21.9%',true),
+        mk('Fortune Sunflower Oil 1L','OIL-1L','1512','5%','37','142.00','178.00','165.00','20.2%',false),
+        mk('Maggi Noodles 12-pack','MAG-12','1902','18%','83','126.00','168.00','152.00','25.0%',false),
+        mk('Red Label Tea 500g','TEA-500','0902','5%','4','218.00','275.00','258.00','20.7%',true)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

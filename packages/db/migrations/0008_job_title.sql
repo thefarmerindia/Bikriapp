@@ -1,0 +1,11 @@
+-- A shop's own word for the job, alongside the role that grants permissions.
+--
+-- `role` is one of four values the server validates and that permissions hang
+-- off; it is machinery. `title` is what the shop calls the person — "Counter
+-- boy", "Munim ji", "Saturday help" — and it grants nothing at all. Keeping
+-- them apart means a shop can name a job however it likes without inventing a
+-- permission set nobody reviewed.
+--
+-- Nullable, because every existing membership has no title and the role label
+-- is a perfectly good fallback.
+ALTER TABLE "memberships" ADD COLUMN IF NOT EXISTS "title" text;

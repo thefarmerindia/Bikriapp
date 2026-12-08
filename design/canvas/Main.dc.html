@@ -1,0 +1,227 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap">
+  <style>
+    body { margin:0; font-family:'IBM Plex Sans','IBM Plex Sans Devanagari',system-ui,sans-serif;
+           color:#16202b; background:#f6f8fb; -webkit-font-smoothing:antialiased; }
+    a { color:#1668c9; } a:hover { color:#0f4f9b; }
+    .num { font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+    .row:nth-child(even) { background:#fbfcfe; }
+  </style>
+</helmet>
+
+<div style="width:1440px; height:900px; display:flex; flex-direction:column; overflow:hidden;
+            background:linear-gradient(160deg,#eef4fc 0%,#f6f8fb 38%,#f4f7fa 100%);">
+
+  <!-- GLASS CHROME: top bar. The only blurred surface on this screen. -->
+  <div style="height:60px; flex-shrink:0; display:flex; align-items:center; gap:20px; padding:0 20px;
+              background:rgba(255,255,255,0.72); backdrop-filter:blur(20px) saturate(180%);
+              border-bottom:1px solid rgba(22,32,43,0.08);
+              box-shadow:0 1px 0 rgba(255,255,255,0.6) inset, 0 6px 24px rgba(22,32,43,0.05);">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="width:30px; height:30px; border-radius:9px; background:#1668c9; display:flex;
+                  align-items:center; justify-content:center;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-1.5 11H4.5z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1px;">
+        <div style="font-size:13px; font-weight:600; letter-spacing:-0.01em;">Sharma Kirana Store</div>
+        <div style="font-size:10.5px; color:#61707f;">MG Road · Counter 2</div>
+      </div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8494a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:2px;"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+
+    <div style="flex-grow:1;"></div>
+
+    <div style="display:flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px;
+                background:#eef3f8; border:1px solid #dde5ee;">
+      <div style="width:6px; height:6px; border-radius:50%; background:#15855c;"></div>
+      <span style="font-size:11.5px; color:#4d5c6b; font-weight:500;">Synced</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="width:28px; height:28px; border-radius:50%; background:#dbe7f6; color:#1668c9;
+                  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">PK</div>
+      <div style="display:flex; flex-direction:column; gap:1px;">
+        <div style="font-size:11.5px; font-weight:500;">Priya K.</div>
+        <div style="font-size:10px; color:#8494a3;">Cashier</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex-grow:1; display:flex; min-height:0;">
+
+    <!-- BILL: opaque. No backdrop-filter anywhere below the chrome. -->
+    <div style="flex-grow:1; display:flex; flex-direction:column; min-width:0; padding:16px 0 0 16px;">
+
+      <div style="display:flex; align-items:center; gap:10px; height:52px; flex-shrink:0; padding:0 14px;
+                  background:#fff; border:2px solid #1668c9; border-radius:12px;
+                  box-shadow:0 0 0 4px rgba(22,104,201,0.10);">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1668c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span style="font-size:15px; color:#9aa8b6;">Scan barcode or type item name…</span>
+        <div style="flex-grow:1;"></div>
+        <div style="display:flex; align-items:center; gap:5px; padding:3px 8px; border-radius:6px; background:#eef3f8;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#61707f" stroke-width="2" stroke-linecap="round"><path d="M3 5v14M7 5v14M11 5v14M15 5v10M19 5v14"/></svg>
+          <span style="font-size:11px; color:#61707f; font-weight:500;">Scanner ready</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:baseline; gap:10px; padding:14px 4px 8px;">
+        <span style="font-size:13px; font-weight:600;">Bill lines</span>
+        <span style="font-size:11.5px; color:#8494a3;">5 items · 15 units</span>
+        <div style="flex-grow:1;"></div>
+        <div style="display:flex; align-items:center; gap:5px; padding:3px 9px; border-radius:6px;
+                    background:#eef7f2; border:1px solid #cfe6dc;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15855c" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <span style="font-size:11px; color:#15855c; font-weight:600;">Prices include GST</span>
+        </div>
+      </div>
+
+      <div style="flex-grow:1; background:#fff; border:1px solid #e3e9f0; border-radius:12px;
+                  overflow:hidden; display:flex; flex-direction:column; min-height:0;">
+        <div style="display:grid; grid-template-columns:34px 1fr 74px 96px 74px 108px; gap:0;
+                    padding:9px 14px; border-bottom:1px solid #e3e9f0; background:#fafbfd;">
+          <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em;">#</div>
+          <div style="font-size:10.5px; color:#8494a3; font-weight:600; letter-spacing:0.04em;">ITEM</div>
+          <div style="font-size:10.5px; color:#8494a3; font-weight:600; text-align:center; letter-spacing:0.04em;">QTY</div>
+          <div style="font-size:10.5px; color:#8494a3; font-weight:600; text-align:right; letter-spacing:0.04em;">RATE</div>
+          <div style="font-size:10.5px; color:#8494a3; font-weight:600; text-align:right; letter-spacing:0.04em;">GST</div>
+          <div style="font-size:10.5px; color:#8494a3; font-weight:600; text-align:right; letter-spacing:0.04em;">AMOUNT</div>
+        </div>
+
+        <sc-for list="{{lines}}" as="l" hint-placeholder-count="5">
+          <div class="row" style="display:grid; grid-template-columns:34px 1fr 74px 96px 74px 108px;
+                      align-items:center; padding:11px 14px; border-bottom:1px solid #eef1f5;">
+            <div class="num" style="font-size:12px; color:#9aa8b6;">{{l.n}}</div>
+            <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
+              <div style="display:flex; align-items:center; gap:7px;">
+                <span style="font-size:13.5px; font-weight:500; letter-spacing:-0.005em;">{{l.name}}</span>
+                <sc-if value="{{l.wholesale}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size:9.5px; font-weight:600; letter-spacing:0.05em; color:#7a4ec2;
+                               background:#f1ebfb; border:1px solid #e0d3f5; padding:1.5px 6px; border-radius:5px;">WHOLESALE</span>
+                </sc-if>
+              </div>
+              <span class="num" style="font-size:10.5px; color:#8494a3;">{{l.sku}}</span>
+            </div>
+            <div class="num" style="font-size:13px; text-align:center; font-weight:500;">{{l.qty}}</div>
+            <div class="num" style="font-size:13px; text-align:right;">{{l.rate}}</div>
+            <div class="num" style="font-size:12px; text-align:right; color:#61707f;">{{l.gst}}</div>
+            <div class="num" style="font-size:13.5px; text-align:right; font-weight:600;">{{l.amt}}</div>
+          </div>
+        </sc-for>
+
+        <div style="flex-grow:1;"></div>
+      </div>
+
+      <div style="height:40px; flex-shrink:0; display:flex; align-items:center; gap:18px; padding:0 4px;">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="4">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="num" style="font-size:10px; font-weight:600; color:#4d5c6b; background:#e8edf3;
+                         border:1px solid #d7e0ea; border-bottom-width:2px; padding:2px 6px; border-radius:5px;">{{k.key}}</span>
+            <span style="font-size:11px; color:#8494a3;">{{k.label}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- RIGHT RAIL -->
+    <div style="width:392px; flex-shrink:0; display:flex; flex-direction:column; gap:12px; padding:16px;">
+
+      <div style="background:#fff; border:1px solid #e3e9f0; border-radius:12px; padding:12px 14px;
+                  display:flex; align-items:center; gap:11px;">
+        <div style="width:34px; height:34px; border-radius:50%; background:#eef3f8; display:flex;
+                    align-items:center; justify-content:center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#61707f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:2px; flex-grow:1; min-width:0;">
+          <span style="font-size:13.5px; font-weight:500;">Ramesh Traders</span>
+          <span class="num" style="font-size:11px; color:#8494a3;">+91 98765 43210</span>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px;">
+          <span style="font-size:9.5px; color:#8494a3; letter-spacing:0.04em;">KHATA DUE</span>
+          <span class="num" style="font-size:13px; font-weight:600; color:#c23f2e;">₹4,280.00</span>
+        </div>
+      </div>
+
+      <div style="background:#fff; border:1px solid #e3e9f0; border-radius:12px; padding:14px;
+                  display:flex; flex-direction:column; gap:9px;">
+        <sc-for list="{{totals}}" as="t" hint-placeholder-count="5">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:12.5px; color:#61707f;">{{t.label}}</span>
+            <span class="num" style="font-size:12.5px; font-weight:500;">{{t.value}}</span>
+          </div>
+        </sc-for>
+        <div style="height:1px; background:#eef1f5; margin:2px 0;"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:11.5px; color:#8494a3;">CGST 9% + SGST 9%</span>
+          <span class="num" style="font-size:11.5px; color:#8494a3;">₹128.87 + ₹128.86</span>
+        </div>
+      </div>
+
+      <!-- The total is the largest element on screen. Nothing competes with it. -->
+      <div style="background:#0f2740; border-radius:14px; padding:18px 20px; display:flex;
+                  flex-direction:column; gap:3px;">
+        <span style="font-size:11px; color:#8fb0d4; letter-spacing:0.08em; font-weight:500;">AMOUNT DUE</span>
+        <span class="num" style="font-size:52px; font-weight:600; color:#fff; letter-spacing:-0.03em; line-height:1.05;">₹2,350<span style="font-size:30px; color:#a9c4de;">.00</span></span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="height:52px; border-radius:12px; background:#1668c9; display:flex; align-items:center;
+                    justify-content:center; gap:9px; box-shadow:0 2px 8px rgba(22,104,201,0.28);">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M2 11h20"/></svg>
+          <span style="font-size:15px; font-weight:600; color:#fff;">Take payment</span>
+          <span class="num" style="font-size:10.5px; font-weight:600; color:#a9c4de; background:rgba(255,255,255,0.14); padding:2px 6px; border-radius:5px;">F4</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <div style="flex-grow:1; height:46px; border-radius:11px; background:#fff; border:1px solid #dde5ee;
+                      display:flex; align-items:center; justify-content:center; gap:7px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4d5c6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
+            <span style="font-size:13px; font-weight:500; color:#4d5c6b;">Credit</span>
+          </div>
+          <div style="flex-grow:1; height:46px; border-radius:11px; background:#fff; border:1px solid #dde5ee;
+                      display:flex; align-items:center; justify-content:center; gap:7px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4d5c6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>
+            <span style="font-size:13px; font-weight:500; color:#4d5c6b;">Hold</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      lines: [
+        { n:'1', name:'Aashirvaad Atta 5kg',      sku:'ATT-5K',  qty:'2',  rate:'285.00', gst:'5%',  amt:'570.00',   wholesale:false },
+        { n:'2', name:'Tata Salt 1kg',            sku:'SLT-1K',  qty:'4',  rate:'28.00',  gst:'5%',  amt:'112.00',   wholesale:false },
+        { n:'3', name:'Amul Butter 500g',         sku:'BTR-500', qty:'1',  rate:'285.00', gst:'5%',  amt:'285.00',   wholesale:false },
+        { n:'4', name:'Colgate Strong Teeth 200g',sku:'CLG-200', qty:'2',  rate:'115.00', gst:'18%', amt:'230.00',   wholesale:false },
+        { n:'5', name:'Surf Excel Easy Wash 1kg', sku:'SRF-1K',  qty:'6',  rate:'195.00', gst:'18%', amt:'1,170.00', wholesale:true  }
+      ],
+      totals: [
+        { label:'Taxable value',   value:'₹2,092.27' },
+        { label:'GST',             value:'₹257.73'   },
+        { label:'Discount',        value:'−₹17.00'   },
+        { label:'Round off',       value:'₹0.00'     },
+        { label:'Items subtotal',  value:'₹2,367.00' }
+      ],
+      keys: [
+        { key:'F2', label:'Search'   },
+        { key:'F4', label:'Payment'  },
+        { key:'F7', label:'Discount' },
+        { key:'Esc', label:'Clear bill' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
